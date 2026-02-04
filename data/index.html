@@ -3,18 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="style.css">
+    <title>Wheather Server ESP32</title>
 </head>
 <body>
-    <h1>Este é o servidor do S3</h1>
-    <button id="button" style="background-color: aqua;">Tome</button>
+    <header>
+        <h1>Wheather Server ESP32</h1>
+    </header>
+
+    <main>
+        <div class="content-box">
+            <span class="sensor-labels">🌡️ Temperature</span>
+            <div>
+                <span id="temperature">%TEMPERATURE%</span>
+                <sup class="units">&deg;C</sup>
+            </div>
+        </div>
+        <div class="content-box">
+            <span class="sensor-labels">💧 Humidity</span>
+            <div>
+                <span id="humidity">%HUMIDITY%</span>
+                <sup class="units">&#37;</sup>
+            </div>
+        </div>
+    </main>
 
     <script>
-        document.querySelector("#button").addEventListener("onclick", hello)
-
-        function hello(){
-            alert("Olá")
+        const updateSensorValue = (id, endpoint) => {
+            fetch(endpoint)
+                .then(response => {
+                    if(!response.ok){
+                        throw new Error(`Failed to fetch ${endpoint}`)
+                    }
+                    return response.text()
+                })
+                .then(data => {
+                    document.getElementById(id).textContent = data
+                })
+                .catch(error => {
+                    console.error(error)
+                    document.getElementById(id).textContent = 'Error'
+                })
         }
+
+        setInterval(() => {
+            updateSensorValue('temperature', '/temperature')
+            updateSensorValue('humidity', '/humidity')
+        }, 10000)
     </script>
 </body>
 </html>
