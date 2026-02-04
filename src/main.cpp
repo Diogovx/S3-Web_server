@@ -3,11 +3,17 @@
 #include <WebServer.h>
 #include <LittleFS.h>
 #include <ArduinoJson.h>
+#include <DHT.h>
+
 
 WebServer server(80);
 
 String ssid = "";
 String password = "";
+
+const int DHT_PIN = 5;
+
+DHT dht(DHT_PIN, DHT11);
 
 
 void loadConfig() {
@@ -60,9 +66,23 @@ void setup() {
   });
   server.begin();
 
+  
+  dht.begin();
+  delay(2000);
 }
 
 void loop() {
   server.handleClient();
+
+  float temp = dht.readTemperature();
+  float humidity = dht.readHumidity();
+
+  Serial.print("Temp: ");
+  Serial.print(temp);
+  Serial.println(" °C ");
+  Serial.print("Humidity: ");
+  Serial.print(humidity);
+  Serial.println(" % ");
+  delay(2000);
 }
 
