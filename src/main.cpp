@@ -38,9 +38,27 @@ void loadConfig() {
   Serial.println("Config carregado: " + ssid);
 }
 
+float getTemperature(){
+  float temperature = dht.readTemperature();
+  Serial.print("Temp: ");
+  Serial.print(temperature);
+  Serial.println(" °C ");
+  return temperature;
+}
+
+float getHumidity(){
+  float humidity = dht.readHumidity();
+  Serial.print("Humidity: ");
+  Serial.print(humidity);
+  Serial.println(" % ");
+  return humidity;
+}
 
 void setup() {
   Serial.begin(115200);
+
+  dht.begin();
+
   if(!LittleFS.begin()){
   Serial.println("An Error has occurred while mounting LittleFS");
   }
@@ -64,10 +82,19 @@ void setup() {
   server.on("/", HTTP_GET, [](){
     server.send(200, "text/html", LittleFS.open("/index.html", "r").readString());
   });
+  server.on("/style.css", HTTP_GET, [](){
+    server.send(200, "text/css", LittleFS.open("/style.css", "r").readString());
+  });
+  server.on("/temperature", HTTP_GET, [](){
+    server.send(200, "text/plain", String(getTemperature()));
+  });
+  server.on("/humidity", HTTP_GET, [](){
+    server.send(200, "text/plain", String(getHumidity()));
+  });
   server.begin();
 
   
-  dht.begin();
+  
   delay(2000);
 }
 
@@ -77,12 +104,8 @@ void loop() {
   float temp = dht.readTemperature();
   float humidity = dht.readHumidity();
 
-  Serial.print("Temp: ");
-  Serial.print(temp);
-  Serial.println(" °C ");
-  Serial.print("Humidity: ");
-  Serial.print(humidity);
-  Serial.println(" % ");
+  
+  
   delay(2000);
 }
 
